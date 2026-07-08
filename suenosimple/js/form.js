@@ -3,7 +3,8 @@ const nombreInput = form.querySelector('input[type="text"]')
 const emailInput = form.querySelector('input[type="email"]')
 const telefonoInput = form.querySelector('input[type="number"]')
 const mensajeInput = form.querySelector('textarea')
-
+const CRM_URL = 'http://localhost:3000' // cambiar en producción
+const LANDING_ID = 6
 // Creamos un <span> de error debajo de cada campo, ya que el HTML no los trae
 function crearSpanError(input) {
   const span = document.createElement('span')
@@ -130,7 +131,7 @@ function enviarFormulario() {
 
   console.log('Enviando formulario con estos datos:', datos)
 
-  fetch('https://genius-crm-virid.vercel.app/api/landings/3/leads', {
+  fetch(`${CRM_URL}/api/landings/${LANDING_ID}/leads`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
