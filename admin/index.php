@@ -15,8 +15,8 @@ $landings  = get_landings();
 // Normaliza acentos/mayúsculas para que "SueñoSimple" matchee aunque el
 // CRM/Budget Manager guarde el nombre sin tilde o con otra capitalización.
 function normalizar(string $s): string {
-    $s = mb_strtolower(trim($s), 'UTF-8');
-    return str_replace(['ñ'], ['n'], $s);
+  $s = strtolower(trim($s));
+  return str_replace(['ñ', 'á', 'é', 'í', 'ó', 'ú'], ['n', 'a', 'e', 'i', 'o', 'u'], $s);
 }
 
 function count_landings_for(array $landings, string $client): int {
@@ -56,7 +56,7 @@ function count_campaigns_for(array $campaigns, string $client): int {
   <div class="admin-header">
     <strong>Genius Landings — Admin</strong>
     <div>
-      <a href="../index.html">← Ver panel público</a>
+      <a href="">← Ver panel público</a>
       <a href="clientes.php" style="margin-left:16px;">Gestionar clientes</a>
     </div>
   </div>

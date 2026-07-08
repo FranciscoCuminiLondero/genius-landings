@@ -1,16 +1,6 @@
 <?php
 /**
  * GL-F08 — Gestión de landings por cliente.
- * Muestra las landings del cliente seleccionado y permite registrar nuevas.
- *
- * FIXES APLICADOS:
- * - Se eliminó el bloque duplicado de "activarLanding" (estaba copiado dos veces).
- * - Se normaliza $carpeta (trim) antes de usarla, para evitar fallos por espacios
- *   invisibles al copiar/pegar el nombre de la carpeta.
- * - Si $carpeta no resuelve a una carpeta real, se muestra un aviso explícito
- *   en vez de dejar la tabla "Landings locales" vacía en silencio.
- * - glob() ahora acepta mayúsculas/minúsculas en la extensión (.html/.HTML)
- *   con GLOB_BRACE, y se ordenan alfabéticamente los resultados.
  */
 require_once 'api.php';
 
@@ -35,8 +25,6 @@ if ($carpeta) {
     $ruta = realpath($rutaBase);
 
     if (!$ruta || !is_dir($ruta)) {
-        // Antes esto fallaba en silencio dejando la tabla vacía.
-        // Ahora avisamos exactamente qué ruta se intentó resolver.
         $erroCarpeta = "No se encontró la carpeta '{$carpeta}' (se buscó en: {$rutaBase}). "
                      . "Verificá que el nombre coincida exactamente con la carpeta en disco "
                      . "(sin tildes, todo minúscula) y que el servidor PHP esté corriendo "
@@ -47,11 +35,7 @@ if ($carpeta) {
 
         foreach ($archivos as $archivo) {
             $nombreArchivo = basename($archivo);
-
-            // No queremos listar el index del cliente
-            if (strcasecmp($nombreArchivo, 'index.html') === 0) {
-                continue;
-            }
+            if (strcasecmp($nombreArchivo, 'index.html') === 0) continue;
 
             $landingsLocales[] = [
                 'archivo' => $nombreArchivo,
@@ -61,17 +45,12 @@ if ($carpeta) {
     }
 }
 
+// Trae landings del CRM — cada una ya incluye leadCount calculado en el servicio
 $landings = $cliente ? get_landings($cliente) : [];
-$leads_by_landing = [];
-
-// TODO GL-F09: cargar conteo de leads por landing desde el Landing CRM
-// foreach ($landings as $l) {
-//     $leads_by_landing[$l['id']] = count(get_leads($l['id']));
-// }
 
 $mensaje = '';
 
-// Activar/desactivar variante de landing local
+// --- POST: activar variante de landing local ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activarLanding'])) {
     $archivoSeleccionado = basename($_POST['activarLanding']);
 
@@ -98,19 +77,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['activarLanding'])) {
     exit;
 }
 
-// Registrar nueva landing (pendiente integración real con el CRM — TODO)
+// --- POST: registrar nueva landing en el CRM ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
     $nombre   = trim($_POST['nombre']   ?? '');
     $archivo  = trim($_POST['archivo']  ?? '');
     $template = trim($_POST['template'] ?? '');
 
-    // TODO GL-B03: rechazar $archivo si contiene espacios o caracteres no permitidos
     if ($nombre && $archivo && $cliente) {
-        // TODO: crear el archivo HTML y registrar la landing en el Landing CRM vía POST
-        $mensaje = "Landing '$nombre' registrada (pendiente implementación real).";
+        $template_ids = [
+            'promo-event'    => 1,
+            'product-launch' => 2,
+            'lead-capture'   => 3,
+        ];
+        $templateId = $template_ids[$template] ?? 3;
+
+        $fields = match ($templateId) {
+            1 => [
+                'title'     => $nombre,
+                'subtitle'  => 'Promoción especial',
+                'ctaText'   => 'Ver más',
+                'eventDate' => date('Y-m-d'),
+            ],
+            2 => [
+                'productName'        => $nombre,
+                'productDescription' => 'Pendiente de completar',
+                'price'              => '0',
+                'ctaText'            => 'Comprar',
+            ],
+            default => [
+                'title'       => $nombre,
+                'description' => 'Pendiente de completar',
+                'ctaText'     => 'Enviar',
+                'privacyUrl'  => 'https://suenosimple.com/privacidad',
+            ],
+        };
+
+        $resultado = post_landing($nombre, $cliente, $templateId, $fields);
+
+        if ($resultado && isset($resultado['id'])) {
+            header("Location: landings.php?cliente=" . urlencode($cliente) . "&carpeta=" . urlencode($carpeta) . "&creado=" . $resultado['id']);
+            exit;
+        } else {
+            $mensaje = '❌ Error al crear la landing en el CRM. Verificá que esté corriendo en localhost:3000.';
+        }
     } else {
         $mensaje = 'Error: nombre, archivo y cliente son obligatorios.';
     }
+}
+
+if (isset($_GET['creado'])) {
+    $mensaje = "✅ Landing creada en el CRM con ID " . htmlspecialchars($_GET['creado']) . ". Pegá ese ID en el form.js correspondiente.";
 }
 ?>
 <!DOCTYPE html>
@@ -131,22 +147,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
     .btn { padding:8px 20px; border-radius:4px; font-size:.82rem; font-weight:600; border:none; cursor:pointer; }
     .btn-primary { background:#198754; color:#fff; }
     .msg { padding:10px 14px; border-radius:4px; margin-bottom:16px; background:#d1e7dd; color:#0a3622; font-size:.85rem; }
+    .msg-error { padding:10px 14px; border-radius:4px; margin-bottom:16px; background:#f8d7da; color:#842029; font-size:.85rem; }
     .error-box { padding:10px 14px; border-radius:4px; margin-bottom:16px; background:#f8d7da; color:#842029; font-size:.85rem; }
     table { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.08); }
     thead { background:#212529; color:#fff; }
     thead th { padding:10px 14px; text-align:left; font-size:.8rem; }
-    tbody td { padding:10px 14px; border-bottom:1px solid #e9ecef; font-size:.88rem; }
+    tbody td { padding:10px 14px; border-bottom:1px solid #e9ecef; font-size:.88rem; vertical-align:middle; }
     .badge { display:inline-block; padding:2px 10px; border-radius:12px; font-size:.72rem; font-weight:700; }
-    .badge-activa   { background:#d1e7dd; color:#0a3622; }
-    .badge-borrador { background:#e9ecef; color:#495057; }
-    .badge-inactiva { background:#f8d7da; color:#842029; }
+    .badge-active  { background:#d1e7dd; color:#0a3622; }
+    .badge-draft   { background:#e9ecef; color:#495057; }
+    .badge-inactive { background:#f8d7da; color:#842029; }
     .no-api-warning { color:#dc3545; background:#f8d7da; padding:12px 16px; border-radius:4px; margin-bottom:20px; font-size:.88rem; }
+    .lead-count { font-weight:700; color:#0f172a; }
+    .lead-zero  { color:#94a3b8; }
   </style>
 </head>
 <body>
   <div class="admin-header">
     <strong>Genius Admin</strong>
-    <a href="../suenosimple/">← Volver a SueñoSimple</a>
+    <a href="/admin/index.php">← Clientes</a>
   </div>
 
   <div class="admin-main">
@@ -160,30 +179,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
     <?php else: ?>
 
       <?php if ($mensaje): ?>
-        <div class="msg"><?= htmlspecialchars($mensaje) ?></div>
+        <div class="<?= str_starts_with($mensaje, '❌') ? 'msg-error' : 'msg' ?>"><?= $mensaje ?></div>
       <?php endif; ?>
 
       <!-- Landings registradas en el CRM -->
+      <h2 style="font-size:1rem;font-weight:700;margin-bottom:12px;">Landings en el CRM</h2>
+
       <?php if (empty($landings)): ?>
         <div class="no-api-warning">
-          ⚠ No se obtuvieron landings desde la API. Verificá que el Landing CRM esté corriendo (puerto 3000) o que el cliente tenga landings registradas.
+          ⚠ No se obtuvieron landings desde la API. Verificá que el Landing CRM esté corriendo (puerto 3000).
         </div>
       <?php endif; ?>
 
       <table style="margin-bottom:28px;">
-        <thead><tr><th>ID</th><th>Nombre</th><th>Template</th><th>Estado</th><th>Leads</th><th>Acciones</th></tr></thead>
+        <thead>
+          <tr><th>ID</th><th>Nombre</th><th>Template</th><th>Estado</th><th>Leads</th><th>Acciones</th></tr>
+        </thead>
         <tbody>
           <?php foreach ($landings as $l): ?>
+            <?php
+              $leadCount = (int)($l['leadCount'] ?? 0);
+              $status    = $l['status'] ?? 'draft';
+            ?>
             <tr>
-              <td><?= $l['id'] ?></td>
+              <td><?= (int)$l['id'] ?></td>
               <td><?= htmlspecialchars($l['name'] ?? $l['title'] ?? '—') ?></td>
               <td><?= htmlspecialchars($l['template'] ?? '—') ?></td>
-              <td><span class="badge badge-<?= htmlspecialchars($l['status'] ?? 'borrador') ?>"><?= htmlspecialchars($l['status'] ?? 'borrador') ?></span></td>
               <td>
-                <?= $leads_by_landing[$l['id']] ?? '—' ?>
-                <!-- TODO GL-F09: mostrar conteo real -->
+                <span class="badge badge-<?= htmlspecialchars($status) ?>">
+                  <?= htmlspecialchars($status) ?>
+                </span>
               </td>
-              <td><a href="<?= LANDING_CRM_URL ?>/landings/<?= $l['id'] ?>/preview" target="_blank">Preview</a></td>
+              <td>
+                <?php if ($leadCount > 0): ?>
+                  <span class="lead-count"><?= $leadCount ?></span>
+                <?php else: ?>
+                  <span class="lead-zero">0</span>
+                <?php endif; ?>
+              </td>
+              <td>
+                <a href="<?= LANDING_CRM_URL ?>/api/landings/<?= (int)$l['id'] ?>/preview" target="_blank">Preview</a>
+              </td>
             </tr>
           <?php endforeach; ?>
           <?php if (empty($landings)): ?>
@@ -203,7 +239,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
           <div class="field">
             <label>Nombre del archivo (sin espacios, sin .html)</label>
             <input type="text" name="archivo" placeholder="Ej: hot-sale-2026" required>
-            <!-- TODO GL-B03: validar formato antes de guardar -->
           </div>
           <div class="field">
             <label>Template</label>
@@ -219,31 +254,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
 
       <hr>
 
-      <h2>Landings locales</h2>
+      <!-- Landings locales (archivos HTML manuales) -->
+      <h2 style="font-size:1rem;font-weight:700;margin:28px 0 8px;">Landings locales</h2>
+      <p style="color:#64748b;font-size:.82rem;margin-bottom:12px;">
+        Archivos HTML en <code><?= htmlspecialchars($carpeta) ?>/</code>.
+        La marcada como ✅ es la que ven los visitantes al entrar al sitio.
+      </p>
 
       <?php if ($erroCarpeta): ?>
         <div class="error-box">⚠ <?= htmlspecialchars($erroCarpeta) ?></div>
       <?php elseif (!$carpeta): ?>
-        <div class="error-box">⚠ No se recibió el parámetro "carpeta" en la URL. El link a esta página debe incluir <code>&carpeta=nombre-de-carpeta</code>.</div>
+        <div class="error-box">⚠ No se recibió el parámetro "carpeta". El link debe incluir <code>&carpeta=nombre-de-carpeta</code>.</div>
       <?php endif; ?>
 
       <table>
         <thead>
-          <tr>
-            <th>Archivo</th>
-            <th>Nombre</th>
-            <th>Activa</th>
-            <th>Acción</th>
-          </tr>
+          <tr><th>Archivo</th><th>Nombre</th><th>Estado</th><th>Acción</th></tr>
         </thead>
         <tbody>
           <?php foreach ($landingsLocales as $landing): ?>
+            <?php $esActiva = ($landing['archivo'] === $landingActiva); ?>
             <tr>
-              <td><?= htmlspecialchars($landing['archivo']) ?></td>
+              <td><code><?= htmlspecialchars($landing['archivo']) ?></code></td>
               <td><?= htmlspecialchars($landing['nombre']) ?></td>
-              <td><?= $landing['archivo'] === $landingActiva ? '✅ Activa' : '' ?></td>
               <td>
-                <?php if ($landing['archivo'] !== $landingActiva): ?>
+                <?php if ($esActiva): ?>
+                  <span class="badge badge-active">✅ Activa</span>
+                <?php else: ?>
+                  <span class="badge badge-draft">Inactiva</span>
+                <?php endif; ?>
+              </td>
+              <td>
+                <?php if (!$esActiva): ?>
                   <form method="POST" style="margin:0;">
                     <input type="hidden" name="activarLanding" value="<?= htmlspecialchars($landing['archivo']) ?>">
                     <button class="btn btn-primary">Activar</button>
@@ -255,7 +297,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_POST['activarLanding'])) {
             </tr>
           <?php endforeach; ?>
           <?php if (empty($landingsLocales) && !$erroCarpeta && $carpeta): ?>
-            <tr><td colspan="4" style="color:#64748b;text-align:center;padding:16px;">No hay archivos .html en esta carpeta (aparte de index.html).</td></tr>
+            <tr><td colspan="4" style="color:#64748b;text-align:center;padding:16px;">No hay archivos .html en esta carpeta.</td></tr>
           <?php endif; ?>
         </tbody>
       </table>
