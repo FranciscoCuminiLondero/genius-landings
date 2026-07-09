@@ -1,21 +1,15 @@
 const form = document.querySelector('.contacto-form')
-const nombreInput = form.querySelector('input[type="text"]')
-const emailInput = form.querySelector('input[type="email"]')
-const telefonoInput = form.querySelector('input[type="number"]')
-const mensajeInput = form.querySelector('textarea')
+
+const nombreInput = document.getElementById('nombre')
+const emailInput = document.getElementById('email')
+const telefonoInput = document.getElementById('telefono')
+const mensajeInput = document.getElementById('mensaje')
 
 // Creamos un <span> de error debajo de cada campo, ya que el HTML no los trae
-function crearSpanError(input) {
-  const span = document.createElement('span')
-  span.className = 'error'
-  input.insertAdjacentElement('afterend', span)
-  return span
-}
-
-const errorNombre = crearSpanError(nombreInput)
-const errorEmail = crearSpanError(emailInput)
-const errorTelefono = crearSpanError(telefonoInput)
-const errorMensaje = crearSpanError(mensajeInput)
+const errorNombre = document.getElementById('errorNombre')
+const errorEmail = document.getElementById('errorEmail')
+const errorTelefono = document.getElementById('errorTelefono')
+const errorMensaje = document.getElementById('errorMensaje')
 
 // Mensaje de éxito, creado al final del form
 const successMsg = document.createElement('p')
@@ -32,6 +26,16 @@ function validarNombre() {
     mostrarError(nombreInput, errorNombre, 'El nombre debe tener al menos 2 caracteres')
     return false
   }
+  const regexNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s'-]+$/
+
+if (!regexNombre.test(valor)) {
+  mostrarError(
+    nombreInput,
+    errorNombre,
+    'Ingresá solo letras en el nombre.'
+  )
+  return false
+}
   limpiarError(nombreInput, errorNombre)
   return true
 }
@@ -41,7 +45,7 @@ function validarEmail() {
   const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
   if (valor === '') {
-    mostrarError(emailInput, errorEmail, 'El email es obligatorio')
+    mostrarError(emailInput, errorEmail, ' El email es obligatorio')
     return false
   }
   if (!regexEmail.test(valor)) {
@@ -55,11 +59,11 @@ function validarEmail() {
 function validarMensaje() {
   const valor = mensajeInput.value.trim()
   if (valor === '') {
-    mostrarError(mensajeInput, errorMensaje, 'El mensaje es obligatorio')
+    mostrarError(mensajeInput, errorMensaje, ' El mensaje es obligatorio')
     return false
   }
   if (valor.length < 10) {
-    mostrarError(mensajeInput, errorMensaje, 'El mensaje debe tener al menos 10 caracteres')
+    mostrarError(mensajeInput, errorMensaje, ' El mensaje debe tener al menos 10 caracteres')
     return false
   }
   limpiarError(mensajeInput, errorMensaje)
@@ -69,11 +73,14 @@ function validarMensaje() {
 function validarTelefono() {
   const valor = telefonoInput.value.trim()
 
-  if (valor === '') {
-    limpiarError(telefonoInput, errorTelefono)
-    return true
-  }
-
+if (valor === '') {
+  mostrarError(
+    telefonoInput,
+    errorTelefono,
+     'Ingresá tu número de teléfono.'
+  )
+  return false
+}
   const soloNumeros = /^\d+$/
   if (!soloNumeros.test(valor)) {
     mostrarError(telefonoInput, errorTelefono, 'Solo se permiten números')
@@ -92,11 +99,13 @@ function validarTelefono() {
 function mostrarError(input, spanError, texto) {
   input.classList.add('invalid')
   spanError.textContent = texto
+  spanError.classList.add('visible')
 }
 
 function limpiarError(input, spanError) {
   input.classList.remove('invalid')
   spanError.textContent = ''
+  spanError.classList.remove('visible')
 }
 
 // Validación en tiempo real al salir de cada campo
