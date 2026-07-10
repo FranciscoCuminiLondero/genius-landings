@@ -1,11 +1,13 @@
+console.log("ESTOY EN EL FORM NUEVO");
 const form = document.querySelector('.contacto-form')
-const nombreInput = form.querySelector('input[type="text"]')
-const emailInput = form.querySelector('input[type="email"]')
-const telefonoInput = form.querySelector('input[type="number"]')
-const mensajeInput = form.querySelector('textarea')
+const nombreInput = document.getElementById('nombre')
+const emailInput = document.getElementById('email')
+const telefonoInput = document.getElementById('telefono')
+const mensajeInput = document.getElementById('mensaje')
 const CRM_URL = 'http://localhost:3000' // cambiar en producción
 const LANDING_ID = 6
 // Creamos un <span> de error debajo de cada campo, ya que el HTML no los trae
+
 function crearSpanError(input) {
   const span = document.createElement('span')
   span.className = 'error'
@@ -33,6 +35,16 @@ function validarNombre() {
     mostrarError(nombreInput, errorNombre, 'El nombre debe tener al menos 2 caracteres')
     return false
   }
+  const regexNombre = /^[A-Za-zÁÉÍÓÚáéíóúÑñ\s'-]+$/
+
+if (!regexNombre.test(valor)) {
+  mostrarError(
+    nombreInput,
+    errorNombre,
+    'Ingresá solo letras en el nombre.'
+  )
+  return false
+}
   limpiarError(nombreInput, errorNombre)
   return true
 }
@@ -70,11 +82,14 @@ function validarMensaje() {
 function validarTelefono() {
   const valor = telefonoInput.value.trim()
 
-  if (valor === '') {
-    limpiarError(telefonoInput, errorTelefono)
-    return true
-  }
-
+ if (valor === '') {
+  mostrarError(
+    telefonoInput,
+    errorTelefono,
+    'Ingresá tu número de teléfono.'
+  )
+  return false
+}
   const soloNumeros = /^\d+$/
   if (!soloNumeros.test(valor)) {
     mostrarError(telefonoInput, errorTelefono, 'Solo se permiten números')
@@ -93,11 +108,13 @@ function validarTelefono() {
 function mostrarError(input, spanError, texto) {
   input.classList.add('invalid')
   spanError.textContent = texto
+  spanError.classList.add('visible')
 }
 
 function limpiarError(input, spanError) {
   input.classList.remove('invalid')
   spanError.textContent = ''
+  spanError.classList.remove('visible')
 }
 
 // Validación en tiempo real al salir de cada campo

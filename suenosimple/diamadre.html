@@ -26,7 +26,7 @@
                 <div class="nav-container">
                     <a href="#inicio" class="nav-logo">
                         <a href="#inicio" class="nav-logo">
-                            <img src="./images/sueñosimple.png" alt="Logo Sueño Simple">
+                            <img src="./images/sueñosimple.webp" alt="Logo Sueño Simple">
                             <span class="nav-nombre">Sueño Simple</span>
                         </a>
                         <button class="nav-toggle" aria-label="Abrir menú">
@@ -54,7 +54,7 @@
                 <div class="hero-img">
                     <!-- imagen -->
                     <img class="hero-img-asset"
-                        src="https://img.magnific.com/vector-premium/madre-acompanando-su-bebe-dormir_497046-2797.jpg?semt=ais_hybrid&w=740&q=80"
+                        src="images/mujerbebe.webp"
                         alt="Imagen Día de la Madre">
                 </div>
 
@@ -110,12 +110,30 @@
                         <p class="contacto-info-text">Si tienes alguna pregunta o comentario, no dudes en enviarnos un
                             mensaje.</p>
                         <span class="error" id="errorNombre"></span>
-                        <input class="contacto-form-input" type="text" placeholder="Introduce tu nombre">
+                        <input
+                         id="nombre"
+                        class="contacto-form-input"
+                        type="text"
+                        placeholder="Introduce tu nombre">
                         <span class="error" id="errorNombre"></span>
-                        <input class="contacto-form-input" type="email" placeholder="Introduce tu email">
-                        <input class="contacto-form-input" type="number" placeholder="Introduce tu teléfono">
-                        <textarea class="contacto-form-textarea" name="" id="" cols="30" rows="10"
-                            placeholder="Introduce tu mensaje"></textarea>
+                        <input
+                        id="email"
+                        class="contacto-form-input"
+                        type="email"
+                        placeholder="Introduce tu email">
+                        <span class="error" id="errorEmail"></span>
+                        <input
+                         id="telefono"
+                        class="contacto-form-input"
+                        type="number"
+                         placeholder="Introduce tu teléfono">
+                        <textarea
+                        id="mensaje"
+                        class="contacto-form-textarea"
+                        cols="30"
+                        rows="10"
+                        placeholder="Introduce tu mensaje"></textarea>
+                        <span class="error" id="errorMensaje"></span>
                         <button class="btn btn-primary contacto-form-btn" type="submit"> 📩 Enviar mensaje</button>
                     </form>
                 </div>
@@ -166,7 +184,7 @@
                 <!--Card1-->
                 <div class="card">
                     <div class="card-inner">
-                        <img src="images/colchon2svg.png" alt="Colchón" class="card-icon">
+                        <img src="images/colchon2svg (1).webp" alt="Colchón" class="card-icon">
                         <h3 class="card-title">Característica 1</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -176,7 +194,7 @@
                 <!--Card2-->
                 <div class="card">
                     <div class="card-inner">
-                        <img src="images/lunasvg.png" alt="Colchón" class="card-icon">
+                        <img src="images/lunasvg.webp" alt="Colchón" class="card-icon">
                         <h3 class="card-title">Característica 2</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -186,7 +204,7 @@
                 <!--Card3-->
                 <div class="card">
                     <div class="card-inner">
-                        <img src="images/seguridadsvg.png" alt="Colchón" class="card-icon">
+                        <img src="images/seguridadsvg.webp" alt="Colchón" class="card-icon">
                         <h3 class="card-title">Característica 3</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -224,9 +242,14 @@
             </div>
             <!-- Imagen derecha -->
             <div class="acerca-video-wrapper">
-                <video class="acerca-video" autoplay muted loop playsinline>
+                <video
+                 class="acerca-video"
+                     autoplay
+                     muted
+                     loop
+                     playsinline
+                     preload="none">
                     <source src="images/videomadre.mp4" type="video/mp4">
-                </video>
             </div>
 
         </section>
@@ -246,7 +269,7 @@
                 <div class="card card-caracteristica">
                     <div class="card-inner">
 
-                        <img src="images/familia.png" alt="Familia descansando" class="card-ilustracion">
+                        <img src="images/familia.webp" alt="Familia descansando" class="card-ilustracion">
                         <h3 class="card-title">Característica 1</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -257,7 +280,7 @@
                 <!--Card2-->
                 <div class="card card-caracteristica">
                     <div class="card-inner">
-                        <img src="images/mujer.png" alt="Mujer descansado" class="card-ilustracion">
+                        <img src="images/mujerdurmiendo.webp" alt="Mujer descansado" class="card-ilustracion">
                         <h3 class="card-title">Característica 2</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -268,7 +291,7 @@
                 <!--Card3-->
                 <div class="card card-caracteristica">
                     <div class="card-inner">
-                        <img src="images/colchon3.png" alt="Colchon" class="card-ilustracion">
+                        <img src="images/colchon3.webp" alt="Colchon" class="card-ilustracion">
                         <h3 class="card-title">Característica 3</h3>
                         <p class="card-text">Lorem ipsum dolor sit amet consectetur adipisicing elit. Laborum, sit. !
                         </p>
@@ -288,7 +311,13 @@
             </div>
             <!-- Carrusel de imágenes -->
             <div class="carousel-item">
-                 <video class="carousel-video" autoplay muted loop playsinline>
+                  <video
+                    class="carousel-video"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    preload="none">
                      <source src="./images/colchonvideo.mp4" type="video/mp4">
                         Tu navegador no soporta videos.
                             </video>
@@ -334,8 +363,8 @@
                 </div>
                 <!-- imagen central todo el height -->
                 <div class="ventajas-img-wrapper">
-                    <img class="ventajas-img" src="https://res.cloudinary.com/dfzwskrjh/image/upload/v1782516775/coclhon_tsqouu.png" alt="Imagen de ventajas">
-                </div>
+                <img class="ventajas-img" src="images/coclhon_tsqouu.webp" alt="Imagen de ventajas">
+                 </div>
                 <!-- columna derecha de ventajas -->
                 <div class="ventajas-col ventajas-col-right">
                     <!-- card4 -->
@@ -485,9 +514,8 @@
             <div class="faq-grid">
                 <!-- Imagen -->
                 <div class="faq-img-wrapper">
-                    <img class="faq-img"
-                        src="https://img.freepik.com/vector-gratis/seccion-preguntas-frecuentes-sitio-web-mesa-ayuda-al-usuario-soporte-al-cliente-preguntas-frecuentes-solucion-problemas-juego-preguntas-personaje-dibujos-animados-hombre-confundido_335657-1602.jpg?w=360"
-                        alt="">
+                         <img src="images/faq.webp" alt="Mujer descansado" class="card-ilustracion">
+                        </p>
                 </div>
                 <!-- Preguntas frecuentes desplegables-->
                 <div class="faq-lista">
@@ -532,8 +560,8 @@
                 <div class="equipo-card">
                     <div class="equipo-card-img-wrapper">
                         <img class="equipo-card-img"
-                            src="https://w7.pngwing.com/pngs/81/570/png-transparent-profile-logo-computer-icons-user-user-blue-heroes-logo-thumbnail.png"
-                            alt="">
+                             src="images/equipo.webp"
+                             alt="">
                     </div>
                     <div class="equipo-card-info">
                         <h4 class="equipo-card-nombre">Nombre</h4>
@@ -552,7 +580,7 @@
                 <div class="equipo-card">
                     <div class="equipo-card-img-wrapper">
                         <img class="equipo-card-img"
-                            src="https://w7.pngwing.com/pngs/81/570/png-transparent-profile-logo-computer-icons-user-user-blue-heroes-logo-thumbnail.png"
+                             src="images/equipo.webp"
                             alt="">
                     </div>
                     <div class="equipo-card-info">
@@ -572,7 +600,7 @@
                 <div class="equipo-card">
                     <div class="equipo-card-img-wrapper">
                         <img class="equipo-card-img"
-                            src="https://w7.pngwing.com/pngs/81/570/png-transparent-profile-logo-computer-icons-user-user-blue-heroes-logo-thumbnail.png"
+                            src="images/equipo.webp"
                             alt="">
                     </div>
                     <div class="equipo-card-info">
@@ -592,7 +620,7 @@
                 <div class="equipo-card">
                     <div class="equipo-card-img-wrapper">
                         <img class="equipo-card-img"
-                            src="https://w7.pngwing.com/pngs/81/570/png-transparent-profile-logo-computer-icons-user-user-blue-heroes-logo-thumbnail.png"
+                             src="images/equipo.webp"
                             alt="">
                     </div>
                     <div class="equipo-card-info">

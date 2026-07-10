@@ -1137,6 +1137,38 @@ button {
     background: #c0392b;
 }
 
+/* ============================= */
+/* VALIDACIONES FORMULARIO */
+/* ============================= */
+
+.error {
+    display: none;
+    margin-top: 6px;
+    margin-bottom: 8px;
+    color: #d93025;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.3;
+}
+
+.error.visible {
+    display: block;
+}
+
+.error.visible::before {
+    content: "⚠ ";
+    margin-right: 4px;
+}
+
+.invalid {
+    border: 1.8px solid #d93025 !important;
+    background: #fff8f8;
+}
+
+.invalid:focus {
+    border-color: #d93025 !important;
+    box-shadow: 0 0 0 3px rgba(217, 48, 37, .15) !important;
+}
 
 /* ─── 17. MEDIA QUERIES ─────────────────────────────────── */
 
